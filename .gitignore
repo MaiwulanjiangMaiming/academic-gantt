@@ -1,0 +1,48 @@
+# ─── macOS ───────────────────────────────────────────
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+.Spotlight-V100
+.Trashes
+.fseventsd
+.TemporaryItems
+
+# ─── Windows ─────────────────────────────────────────
+Thumbs.db
+ehthumbs.db
+ehthumbs_vista.db
+Desktop.ini
+$RECYCLE.BIN/
+
+# ─── Linux ───────────────────────────────────────────
+*~
+.fuse_hidden*
+.Trash-*
+
+# ─── Editors / IDEs ──────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+*.sublime-project
+*.sublime-workspace
+
+# ─── Print-to-PDF 输出（用户生成，勿入库）──────────
+*.pdf
+!screenshots/*.pdf
+
+# ─── Node / 构建工具（未使用，留作未来扩展）────────
+node_modules/
+dist/
+build/
+.cache/
+
+# ─── 日志 / 临时 ─────────────────────────────────────
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.tmp/
+.temp/

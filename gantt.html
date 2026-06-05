@@ -1,0 +1,587 @@
+<!--
+═══════════════════════════════════════════════════════════════════════════════
+  科研项目研究计划甘特图 · 单文件双版 (Academic Research Gantt)
+═══════════════════════════════════════════════════════════════════════════════
+
+【两种尺寸】
+  • 标准版 (16:9, 默认)        — 13.333in × 7.5in   甘特图区 8.99in
+      适用：PPT 横版独立嵌入（PPT 整页就是甘特图）
+  • 宽幅版 (2.45:1)            — 18.380in × 7.5in   甘特图区 14.03in
+      适用：PPT 上下还有标题/页脚/注解时使用（甘特图加宽 56%）
+
+【使用步骤】
+  1) 编辑下方「═══ 1) 实例数据 · 编辑此处 ═══」区段中的 START、PROJECT、DATA、DEPS
+  2) 用 Chrome 打开此 HTML，顶部切换按钮选「标准 16:9」或「宽幅 2.45:1」
+  3) 按 Ctrl/Cmd+P → "另存为 PDF"，边距选"无"
+     或命令行（注意 URL 末尾用 #standard 或 #wide 切换）：
+       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+         --headless --no-pdf-header-footer \
+         --print-to-pdf=output_standard.pdf file://.../gantt.html#standard
+       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
+         --headless --no-pdf-header-footer \
+         --print-to-pdf=output_wide.pdf file://.../gantt.html#wide
+  4) PDF 直接嵌入 PPT
+
+【规格】
+  • 结构：1级（年度汇总） + 2级（任务），每年严格 4 个任务
+  • 任务数：建议 12-20 个（每年 3-5 个，4 个为最佳）
+
+【数据格式】
+  DATA 每项：{ yr, summary(年度总括), color(y1/y2/y3/y4), tasks: [{id, name, s, e}] }
+    - s/e 格式：YYYY-MM-DD
+    - color 顺序：y1(蓝) y2(绿) y3(橙) y4(紫)，与年度对应
+    - 跨年任务允许（如 Y1 任务的 e 落在 Y2 内）
+
+  DEPS 每项：[fromId, toId]  表示 fromId 完成 → toId 启动
+
+【调色板】
+  y1: #2e6f9e (蓝)  | y2: #2e7d4f (绿)  | y3: #b85a1e (橙)  | y4: #6e3f8a (紫)
+
+【许可】CC BY-NC 4.0 — 允许个人使用并署名，禁止商业使用。
+  完整许可：见仓库根目录 LICENSE 文件。
+
+═══════════════════════════════════════════════════════════════════════════════
+-->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>项目研究计划甘特图</title>
+<style>
+  /* Default = Standard 16:9; toggle to Wide via JS (button or #wide hash) */
+  @page { size: 13.333in 7.5in; margin: 0; }
+  /* When body has .wide class, JS injects:  @page { size: 18.38in 7.5in; margin: 0; } */
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body {
+    font-family: "Songti SC", "STSong", "Source Han Serif SC", "PingFang SC", "Hiragino Sans GB", serif;
+    color: #1f1f1f;
+    background: #ffffff;
+    -webkit-font-smoothing: antialiased;
+  }
+  .page {
+    width: 13.333in;
+    height: 7.5in;
+    padding: 0.28in 0.40in 0.24in 0.40in;
+    background: #fff;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  body.wide .page { width: 18.38in; }
+
+  /* ── Mode switcher (only visible on screen, hidden in PDF) ── */
+  .mode-bar {
+    position: fixed; top: 8px; right: 8px; z-index: 9999;
+    display: flex; gap: 4px; padding: 4px;
+    background: #f0f0f0; border: 1px solid #c8c8c8; border-radius: 4px;
+    font-family: -apple-system, "PingFang SC", sans-serif; font-size: 11px;
+  }
+  .mode-bar button {
+    border: 1px solid #c8c8c8; background: #fff; color: #333;
+    padding: 5px 10px; cursor: pointer; border-radius: 3px;
+    font: inherit; font-weight: 600;
+  }
+  .mode-bar button.active { background: #2e6f9e; color: #fff; border-color: #2e6f9e; }
+  .mode-bar button:hover:not(.active) { background: #e8e8e8; }
+  .mode-hint {
+    position: fixed; top: 8px; left: 8px; z-index: 9999;
+    background: #fffbe6; border: 1px solid #f0c040; color: #664400;
+    padding: 5px 10px; border-radius: 3px; font-size: 11px;
+    font-family: -apple-system, "PingFang SC", sans-serif;
+  }
+  @media print { .mode-bar, .mode-hint { display: none; } }
+
+  /* ── Header ───────────────────────────────── */
+  .header {
+    flex: 0 0 34px;
+    display: flex; align-items: stretch; justify-content: space-between;
+    border-bottom: 1.5px solid #1f1f1f;
+  }
+  .title-wrap {
+    display: flex; align-items: center; gap: 12px;
+    flex: 0 0 auto;
+  }
+  .title-bar {
+    width: 6px; height: 100%;
+    background: #8a1a1a;
+    flex: 0 0 6px;
+  }
+  .title-text {
+    font-size: 23px; font-weight: 700; color: #1a1a1a;
+    letter-spacing: 2px; line-height: 1;
+    display: flex; align-items: center;
+  }
+  .title-text .en {
+    font-style: italic; color: #888; font-size: 12.5px; margin-left: 10px;
+    font-family: "Times New Roman", serif; letter-spacing: 0.5px;
+    font-weight: 400;
+  }
+  .meta {
+    text-align: right; color: #555; font-size: 11px; line-height: 1.3;
+    display: flex; flex-direction: column; justify-content: center;
+  }
+  .meta .label { letter-spacing: 3px; color: #8a1a1a; font-size: 10px; font-weight: 600; }
+  .meta .date {
+    font-style: italic; color: #1f1f1f; font-size: 13.5px;
+    font-family: "Times New Roman", serif; margin-top: 1px;
+  }
+  .meta .months { color: #8a1a1a; font-size: 13.5px; font-weight: 600; margin-left: 6px; }
+
+  /* ── Timeline header (compact) ────────────── */
+  .timeline-wrap {
+    flex: 0 0 auto;
+    margin-top: 4px;
+    display: flex;
+    align-items: flex-end;
+  }
+  .tasks-label {
+    width: 3.55in; flex: 0 0 3.55in;
+    font-size: 11.5px; letter-spacing: 1.5px; color: #666;
+    font-weight: 700;
+    padding-bottom: 0;
+    /* align with year-row (36px) so it sits in the same band as the "第1年度" tag */
+    height: 36px; display: flex; align-items: center;
+  }
+  .timeline { flex: 1; }
+  .quarters {
+    display: grid; grid-template-columns: repeat(12, 1fr);
+    text-align: center; color: #666; font-size: 10.5px; letter-spacing: 1px;
+    font-weight: 600;
+  }
+  .years {
+    display: grid; grid-template-columns: 2fr 4fr 4fr 2fr;
+    text-align: center; font-size: 13.5px; font-weight: 700;
+  }
+  .years span { border-right: 1px solid #c8c8c8; padding: 1px 0; }
+  .years span:last-child { border-right: none; }
+  .yr-y1 { color: #2e6f9e; } .yr-y2 { color: #2e7d4f; }
+  .yr-y3 { color: #b85a1e; } .yr-y4 { color: #6e3f8a; }
+  .year-band {
+    height: 4px; display: grid; grid-template-columns: 2fr 4fr 4fr 2fr; margin-top: 2px;
+  }
+  .year-band span:nth-child(1) { background: #2e6f9e; }
+  .year-band span:nth-child(2) { background: #2e7d4f; }
+  .year-band span:nth-child(3) { background: #b85a1e; }
+  .year-band span:nth-child(4) { background: #6e3f8a; }
+
+  /* ── Gantt body ───────────────────────────── */
+  .body {
+    flex: 1 1 auto;
+    margin-top: 4px;
+    display: flex;
+    min-height: 0;
+    overflow: hidden;
+  }
+  .tasks {
+    width: 3.55in; flex: 0 0 3.55in;
+    border-right: 1px solid #d8d8d8;
+    display: flex; flex-direction: column;
+    overflow: hidden;
+  }
+  .gantt {
+    flex: 1 1 auto;
+    position: relative;
+    min-width: 0;
+    overflow: hidden;
+  }
+  .quarter-lines {
+    position: absolute; inset: 0; display: grid;
+    grid-template-columns: repeat(12, 1fr); pointer-events: none;
+  }
+  .quarter-lines span { border-right: 1px dashed #dcdcdc; }
+  .quarter-lines span:last-child { border-right: none; }
+
+  /* ── Year group header row ─────────────────── */
+  .year-row {
+    display: flex; align-items: center;
+    flex: 0 0 36px;
+    border-bottom: 1px solid #c8c8c8;
+  }
+  .year-tag {
+    display: inline-flex; align-items: center; height: 24px;
+    padding: 0 12px; color: #fff; font-size: 13.5px; font-weight: 700;
+    letter-spacing: 1.5px; border-radius: 2px;
+  }
+  .year-tag.y1 { background: #2e6f9e; } .year-tag.y2 { background: #2e7d4f; }
+  .year-tag.y3 { background: #b85a1e; } .year-tag.y4 { background: #6e3f8a; }
+  .year-summary {
+    margin-left: 12px; color: #1a1a1a; font-size: 14px; letter-spacing: 0.3px;
+    font-weight: 700;     /* bolder + larger */
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* ── Task row ──────────────────────────────── */
+  .task-row {
+    display: flex; align-items: center;
+    flex: 1 1 0;
+    min-height: 24px;
+    border-bottom: 1px solid #ececec;
+  }
+  .task-row:last-child { border-bottom: none; }
+  .task-name {
+    width: 3.55in; flex: 0 0 3.55in;
+    font-size: 12px; color: #1a1a1a; display: flex; align-items: center;
+    gap: 8px; padding-right: 4px; line-height: 1.2;
+    font-weight: 600;     /* bolder */
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .task-name .idx {
+    color: #555; font-style: italic; font-size: 11px; min-width: 26px;
+    font-family: "Times New Roman", serif; font-weight: 600;
+  }
+
+  /* ── Bars ──────────────────────────────────── */
+  .bars-layer { position: absolute; inset: 0; pointer-events: none; }
+  .bar {
+    position: absolute; height: 11px; border-radius: 2px;
+    top: 50%; transform: translateY(-50%);
+  }
+  .bar.y1 { background: #2e6f9e; }
+  .bar.y2 { background: #2e7d4f; }
+  .bar.y3 { background: #b85a1e; }
+  .bar.y4 { background: #6e3f8a; }
+
+  /* ── Arrow layer (SVG, smart Frappe-style) ── */
+  .arrow-layer {
+    position: absolute; inset: 0; pointer-events: none; overflow: visible;
+  }
+
+  /* ── Footer ────────────────────────────────── */
+  .footer {
+    flex: 0 0 auto;
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid #c8c8c8;
+    padding-top: 4px; margin-top: 4px;
+    font-size: 10px; color: #555;
+  }
+  .legend { display: flex; gap: 14px; }
+  .legend-item { display: flex; align-items: center; gap: 5px; }
+  .legend-swatch { width: 12px; height: 6px; border-radius: 1.5px; }
+  .legend-arrow {
+    width: 14px; height: 2px; background: #6a6a6a; position: relative;
+  }
+  .legend-arrow::after {
+    content: ""; position: absolute; right: -1px; top: 50%;
+    width: 0; height: 0;
+    border-top: 3.5px solid transparent; border-bottom: 3.5px solid transparent;
+    border-left: 5px solid #6a6a6a; transform: translateY(-50%);
+  }
+</style>
+</head>
+<body>
+<!-- Mode switcher (屏幕显示，打印/导出 PDF 时自动隐藏) -->
+<div class="mode-hint">选择版式后按 Ctrl/Cmd+P 导出 PDF</div>
+<div class="mode-bar">
+  <button id="btnStandard" class="active" onclick="setMode('standard')">标准 16:9 (13.33×7.5in)</button>
+  <button id="btnWide"     onclick="setMode('wide')">宽幅 2.45:1 (18.38×7.5in)</button>
+</div>
+<div class="page">
+
+  <div class="header">
+    <div class="title-wrap">
+      <div class="title-bar"></div>
+      <div class="title-text">项目研究计划甘特图<span class="en">Gantt Chart of Research Plan</span></div>
+    </div>
+    <div class="meta">
+      <div class="label">RESEARCH PERIOD</div>
+      <div class="date" id="metaDate">YYYY.MM — YYYY.MM &nbsp;·&nbsp; <span class="months">N Months</span></div>
+    </div>
+  </div>
+
+  <div class="timeline-wrap">
+    <div class="tasks-label">研究内容 / RESEARCH TASKS</div>
+    <div class="timeline">
+      <div class="quarters">
+        <span>Q3</span><span>Q4</span>
+        <span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span>
+        <span>Q1</span><span>Q2</span><span>Q3</span><span>Q4</span>
+        <span>Q1</span><span>Q2</span>
+      </div>
+      <div class="years">
+        <span class="yr-y1">Y1</span>
+        <span class="yr-y2">Y2</span>
+        <span class="yr-y3">Y3</span>
+        <span class="yr-y4">Y4</span>
+      </div>
+      <div class="year-band"><span></span><span></span><span></span><span></span></div>
+    </div>
+  </div>
+
+  <div class="body">
+    <div class="tasks" id="tasks"></div>
+    <div class="gantt" id="gantt">
+      <div class="quarter-lines">
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+        <span></span><span></span><span></span><span></span>
+      </div>
+      <div class="bars-layer" id="bars"></div>
+      <svg class="arrow-layer" id="arrowLayer"></svg>
+    </div>
+  </div>
+
+  <div class="footer">
+    <div class="legend">
+      <div class="legend-item"><span class="legend-swatch" style="background:#2e6f9e"></span>第 1 年度</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#2e7d4f"></span>第 2 年度</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#b85a1e"></span>第 3 年度</div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#6e3f8a"></span>第 4 年度</div>
+      <div class="legend-item"><span class="legend-arrow"></span>任务依赖</div>
+    </div>
+    <div id="footerSubtitle">示例项目副标题（请填写研究项目完整名称）</div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════════════════
+// 1) 实例数据 · EDIT THIS SECTION  (模板由 2) 3) 4) 区段提供，勿改)
+// ═══════════════════════════════════════════════════════════════════════════
+// 注意：JS Date 的月份从 0 开始（6 = 7月）
+// TOTAL_DAYS = (结束日 - 开始日) 的天数
+//   36个月 → 1095  48个月 → 1461  60个月 → 1826
+const START       = new Date(2024, 6, 1);     // 项目开始 (年, 月-1, 日)
+const TOTAL_DAYS  = 1095;                     // 总天数
+
+const PROJECT = {
+  title:    "项目研究计划甘特图",
+  titleEn:  "Gantt Chart of Research Plan",
+  subtitle: "示例项目副标题（请填写研究项目完整名称）",
+  period:   "2024.07 — 2027.06",
+  months:   "36 Months",
+};
+
+// ── DATA  任务数据 ──
+//   通用示例（请替换为您的实际任务）──────────────────────────────────
+//   s/e 是「示例可渲染」的占位日期（替换为真实日期后图表自动更新）
+const DATA = [
+  { yr:1, summary:"搭建平台、构建原型、夯实基础", color:"y1", tasks:[
+    {id:"1.1", name:"任务 1.1 名称", s:"2024-07-01", e:"2024-08-31"},
+    {id:"1.2", name:"任务 1.2 名称", s:"2024-09-01", e:"2025-01-15"},
+    {id:"1.3", name:"任务 1.3 名称", s:"2024-09-01", e:"2025-01-15"},
+    {id:"1.4", name:"任务 1.4 名称", s:"2024-09-01", e:"2024-12-31"},
+  ]},
+  { yr:2, summary:"方法优化、探针评价、建立模型", color:"y2", tasks:[
+    {id:"2.1", name:"任务 2.1 名称", s:"2025-01-15", e:"2025-05-15"},
+    {id:"2.2", name:"任务 2.2 名称", s:"2025-01-15", e:"2025-06-15"},
+    {id:"2.3", name:"任务 2.3 名称", s:"2025-01-01", e:"2025-09-01"},
+    {id:"2.4", name:"任务 2.4 名称", s:"2025-09-01", e:"2025-12-31"},
+  ]},
+  { yr:3, summary:"系统实验、建库筛标、探索无探针", color:"y3", tasks:[
+    {id:"3.1", name:"任务 3.1 名称", s:"2026-01-01", e:"2026-04-01"},
+    {id:"3.2", name:"任务 3.2 名称", s:"2026-04-01", e:"2026-07-15"},
+    {id:"3.3", name:"任务 3.3 名称", s:"2026-07-15", e:"2026-11-01"},
+    {id:"3.4", name:"任务 3.4 名称", s:"2026-11-01", e:"2026-12-31"},
+  ]},
+  { yr:4, summary:"综合提升、应用延伸、成果定型", color:"y4", tasks:[
+    {id:"4.1", name:"任务 4.1 名称", s:"2027-01-01", e:"2027-03-15"},
+    {id:"4.2", name:"任务 4.2 名称", s:"2027-01-01", e:"2027-04-01"},
+    {id:"4.3", name:"任务 4.3 名称", s:"2027-04-01", e:"2027-05-15"},
+    {id:"4.4", name:"任务 4.4 名称", s:"2027-05-15", e:"2027-06-30"},
+  ]},
+];
+
+// ── DEPS  任务依赖 ──
+//   通用示例（请替换为您的实际依赖）────────────────────────────────
+const DEPS = [
+  ["1.1","1.2"], ["1.1","1.3"], ["1.1","1.4"],
+  ["1.2","2.1"], ["1.3","2.2"], ["1.4","2.3"],
+  ["2.1","2.4"], ["2.2","2.4"], ["2.3","2.4"],
+  ["2.4","3.1"],
+  ["3.1","3.2"], ["3.2","3.3"], ["3.3","3.4"],
+  ["3.4","4.1"], ["3.3","4.2"],
+  ["4.1","4.3"], ["4.2","4.3"],
+  ["4.3","4.4"],
+];
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 2) HEADER / FOOTER  ·  把 PROJECT 写进 DOM
+// ═══════════════════════════════════════════════════════════════════════════
+document.getElementById("metaDate").innerHTML =
+  `${PROJECT.period} &nbsp;·&nbsp; <span class="months">${PROJECT.months}</span>`;
+document.getElementById("footerSubtitle").textContent = PROJECT.subtitle;
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 3) RENDER  ·  绘制任务列表
+// ═══════════════════════════════════════════════════════════════════════════
+const tasksEl = document.getElementById("tasks");
+DATA.forEach(yr => {
+  const yrRow = document.createElement("div");
+  yrRow.className = "year-row";
+  yrRow.innerHTML = `<span class="year-tag ${yr.color}">第 ${yr.yr} 年度</span><span class="year-summary">${yr.summary}</span>`;
+  tasksEl.appendChild(yrRow);
+  yr.tasks.forEach(t => {
+    const tr = document.createElement("div");
+    tr.className = "task-row";
+    tr.innerHTML = `<div class="task-name"><span class="idx">${t.id}</span>${t.name}</div>`;
+    tasksEl.appendChild(tr);
+  });
+});
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 4) BARS + ARROWS  ·  绘制任务条和依赖箭头
+// ═══════════════════════════════════════════════════════════════════════════
+const gantt = document.getElementById("gantt");
+const bars = document.getElementById("bars");
+const arrowLayer = document.getElementById("arrowLayer");
+
+function pct(dateStr) {
+  return ((new Date(dateStr) - START) / 86400000) / TOTAL_DAYS * 100;
+}
+
+function render() {
+  const W = gantt.clientWidth;
+  bars.innerHTML = "";
+  arrowLayer.innerHTML = "";
+
+  // Map each row's y-center (in gantt coords)
+  const rows = tasksEl.querySelectorAll(".year-row, .task-row");
+  const yMap = {};
+  rows.forEach((row, i) => {
+    const r = row.getBoundingClientRect();
+    const g = gantt.getBoundingClientRect();
+    yMap[i] = r.top - g.top + r.height/2;
+  });
+
+  // Build task lookup with geometry (single source of truth)
+  const taskById = {};
+  let idx = 0;
+  DATA.forEach(yr => {
+    idx++; // year row
+    yr.tasks.forEach(t => {
+      taskById[t.id] = {
+        color: yr.color,
+        y:     yMap[idx],
+        x1:    pct(t.s) / 100 * W,
+        x2:    pct(t.e) / 100 * W,
+      };
+      idx++;
+    });
+  });
+
+  // Draw bars
+  DATA.forEach(yr => {
+    yr.tasks.forEach(t => {
+      const info = taskById[t.id];
+      const bar = document.createElement("div");
+      bar.className = "bar " + info.color;
+      bar.style.left  = info.x1 + "px";
+      bar.style.width = (info.x2 - info.x1) + "px";
+      bar.style.top   = info.y + "px";
+      bars.appendChild(bar);
+    });
+  });
+
+  // SVG arrowhead defs
+  arrowLayer.setAttribute("width", W);
+  arrowLayer.setAttribute("viewBox", `0 0 ${W} ${gantt.clientHeight}`);
+  const svgNS = "http://www.w3.org/2000/svg";
+  const defs = document.createElementNS(svgNS, "defs");
+  const marker = document.createElementNS(svgNS, "marker");
+  marker.setAttribute("id", "arrowhead");
+  marker.setAttribute("viewBox", "0 0 10 10");
+  marker.setAttribute("refX", "9");
+  marker.setAttribute("refY", "5");
+  marker.setAttribute("markerWidth", "5.5");
+  marker.setAttribute("markerHeight", "5.5");
+  marker.setAttribute("orient", "auto");
+  marker.innerHTML = `<path d="M0,0 L10,5 L0,10 Z" fill="#6a6a6a"/>`;
+  defs.appendChild(marker);
+  arrowLayer.appendChild(defs);
+
+  // ── Smart Frappe-style arrows ────────────────
+  // Three cases per dependency (a → b), inspired by Frappe Gantt:
+  //   (1) Same row → straight horizontal line
+  //   (2) Different rows, b starts far right of a (>PADDING):
+  //       standard L-route (right→down→right with curve)
+  //   (3) Different rows, b starts close to source's end (≤PADDING):
+  //       small Frappe-style U-route: drop a tiny bit, curve left a small amount,
+  //       travel left a bounded amount, curve down, drop to b's row,
+  //       curve right, then into b.
+  const PADDING = 8;
+  const CURVE   = 5;
+  const DETOUR  = 12;
+
+  DEPS.forEach(([from, to]) => {
+    const a = taskById[from], b = taskById[to];
+    if (!a || !b) return;
+    const startX = a.x2;
+    const startY = a.y;
+    const endX   = b.x1 - 4;
+    const endY   = b.y;
+    const sameRow     = Math.abs(endY - startY) < 0.5;
+    const fromIsBelow = startY > endY;
+    const clockwise   = fromIsBelow ? 1 : 0;
+    const curveY      = fromIsBelow ? -CURVE : CURVE;
+
+    const path = document.createElementNS(svgNS, "path");
+    let d;
+
+    if (sameRow) {
+      d = `M ${startX} ${startY} L ${endX} ${endY}`;
+    } else if (endX > startX + PADDING) {
+      // Case 2: standard L-route
+      let curve = CURVE;
+      if (endX < startX + curve) curve = Math.max(0, endX - startX);
+      let offset = fromIsBelow ? endY + curve : endY - curve;
+      d = `M ${startX} ${startY} ` +
+          `V ${offset} ` +
+          `a ${curve} ${curve} 0 0 ${clockwise} ${curve} ${curve} ` +
+          `L ${endX} ${endY}`;
+    } else {
+      // Case 3: tiny U-route (bounded left travel)
+      const down1 = Math.max(0, PADDING / 2 - CURVE);
+      const down2 = endY - curveY;
+      const leftX = Math.max(0, startX - DETOUR);
+      d = `M ${startX} ${startY} ` +
+          `v ${down1} ` +                                              // small drop
+          `a ${CURVE} ${CURVE} 0 0 1 ${-CURVE} ${CURVE} ` +           // curve left
+          `H ${leftX} ` +                                             // travel left a tiny bit
+          `a ${CURVE} ${CURVE} 0 0 ${clockwise} ${-CURVE} ${curveY} ` + // curve down
+          `V ${down2} ` +                                             // drop to b's row
+          `a ${CURVE} ${CURVE} 0 0 ${clockwise} ${CURVE} ${curveY} ` + // curve right
+          `L ${endX} ${endY}`;                                        // into b's left
+    }
+    path.setAttribute("d", d);
+    path.setAttribute("fill", "none");
+    path.setAttribute("stroke", "#5a5a5a");
+    path.setAttribute("stroke-width", "1.1");
+    path.setAttribute("stroke-linecap", "round");
+    path.setAttribute("stroke-linejoin", "round");
+    path.setAttribute("marker-end", "url(#arrowhead)");
+    arrowLayer.appendChild(path);
+  });
+}
+
+window.addEventListener("load",   () => requestAnimationFrame(render));
+window.addEventListener("resize", () => requestAnimationFrame(render));
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 5) MODE SWITCHER  ·  标准 16:9 / 宽幅 2.45:1
+// ═══════════════════════════════════════════════════════════════════════════
+function setMode(mode) {
+  const isWide = (mode === "wide");
+  document.body.classList.toggle("wide", isWide);
+  document.getElementById("btnStandard").classList.toggle("active", !isWide);
+  document.getElementById("btnWide").classList.toggle("active", isWide);
+
+  // @page rule cannot be toggled by class, so swap a dynamic <style>
+  let dyn = document.getElementById("pageRule");
+  if (!dyn) {
+    dyn = document.createElement("style");
+    dyn.id = "pageRule";
+    document.head.appendChild(dyn);
+  }
+  dyn.textContent = isWide
+    ? "@page { size: 18.38in 7.5in; margin: 0; }"
+    : "@page { size: 13.333in 7.5in; margin: 0; }";
+
+  requestAnimationFrame(render);
+}
+
+// Honor URL hash on load: #standard (default) or #wide
+window.addEventListener("DOMContentLoaded", () => {
+  if (window.location.hash === "#wide") setMode("wide");
+});
+</script>
+</body>
+</html>
