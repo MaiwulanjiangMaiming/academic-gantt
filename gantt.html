@@ -1,44 +1,42 @@
 <!--
 ═══════════════════════════════════════════════════════════════════════════════
-  科研项目研究计划甘特图 · 单文件双版 (Academic Research Gantt)
+  Academic Research Gantt · Single-file, bilingual (zh-CN / English)
 ═══════════════════════════════════════════════════════════════════════════════
 
-【两种尺寸】
-  • 标准版 (16:9, 默认)        — 13.333in × 7.5in   甘特图区 8.99in
-      适用：PPT 横版独立嵌入（PPT 整页就是甘特图）
-  • 宽幅版 (2.45:1)            — 18.380in × 7.5in   甘特图区 14.03in
-      适用：PPT 上下还有标题/页脚/注解时使用（甘特图加宽 56%）
+【两种尺寸 / Two layouts】
+  • 标准版 / Standard (16:9, default) — 13.333in × 7.5in   gantt area 8.99in
+      PPT 横版独立嵌入 / PPT full-slide embed
+  • 宽幅版 / Wide (2.45:1)            — 18.380in × 7.5in   gantt area 14.03in
+      PPT 上下还有标题/页脚时使用 / PPT with surrounding content (+56% wide)
 
-【使用步骤】
-  1) 编辑下方「═══ 1) 实例数据 · 编辑此处 ═══」区段中的 START、PROJECT、DATA、DEPS
-  2) 用 Chrome 打开此 HTML，顶部切换按钮选「标准 16:9」或「宽幅 2.45:1」
-  3) 按 Ctrl/Cmd+P → "另存为 PDF"，边距选"无"
-     或命令行（注意 URL 末尾用 #standard 或 #wide 切换）：
-       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-         --headless --no-pdf-header-footer \
-         --print-to-pdf=output_standard.pdf file://.../gantt.html#standard
-       "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-         --headless --no-pdf-header-footer \
-         --print-to-pdf=output_wide.pdf file://.../gantt.html#wide
-  4) PDF 直接嵌入 PPT
+【双语切换 / Language switch】
+  默认中文。URL 末尾加 #lang=zh-CN 或 #lang=en 切换。
+  Default is Chinese. Add #lang=zh-CN or #lang=en to the URL to switch.
+  Examples:
+    file:///.../gantt.html                          → Chinese (default)
+    file:///.../gantt.html#standard                 → Chinese 16:9
+    file:///.../gantt.html#wide&lang=en             → English 2.45:1
+    file:///.../gantt.html#lang=en&standard         → English 16:9
 
-【规格】
-  • 结构：1级（年度汇总） + 2级（任务），每年严格 4 个任务
-  • 任务数：建议 12-20 个（每年 3-5 个，4 个为最佳）
+【使用步骤 / Usage】
+  1) 编辑下方「1) 实例数据」区段中的 START、PROJECT、DATA、DEPS
+     Edit the "1) INSTANCE DATA" section: START, PROJECT, DATA, DEPS
+  2) 用 Chrome 打开此 HTML，顶部按钮选版式 / Top-right button picks layout
+  3) 按 Ctrl/Cmd+P → "另存为 PDF"，边距选"无" / Save as PDF, Margins: None
+  4) PDF 直接嵌入 PPT / Drag PDF into PPT
 
-【数据格式】
-  DATA 每项：{ yr, summary(年度总括), color(y1/y2/y3/y4), tasks: [{id, name, s, e}] }
-    - s/e 格式：YYYY-MM-DD
-    - color 顺序：y1(蓝) y2(绿) y3(橙) y4(紫)，与年度对应
-    - 跨年任务允许（如 Y1 任务的 e 落在 Y2 内）
+【规格 / Specs】
+  • 结构 / Structure: 1级（年度汇总） + 2级（任务），每年严格 4 个任务
+  • 任务数 / Tasks: 12-20 (3-5 per year, 4 optimal)
 
-  DEPS 每项：[fromId, toId]  表示 fromId 完成 → toId 启动
+【数据格式 / Data format】
+  DATA 每项: { yr, summary, color(y1/y2/y3/y4), tasks: [{id, name, s, e}] }
+  DEPS 每项: [fromId, toId]
+    - s/e: "YYYY-MM-DD", 跨年允许 / cross-year allowed
+    - color 顺序: y1(蓝/blue) y2(绿/green) y3(橙/orange) y4(紫/purple)
 
-【调色板】
-  y1: #2e6f9e (蓝)  | y2: #2e7d4f (绿)  | y3: #b85a1e (橙)  | y4: #6e3f8a (紫)
-
-【许可】CC BY-NC 4.0 — 允许个人使用并署名，禁止商业使用。
-  完整许可：见仓库根目录 LICENSE 文件。
+【许可 / License】CC BY-NC 4.0 — personal use with attribution, no commercial.
+  完整许可 / Full text: see LICENSE in repo root.
 
 ═══════════════════════════════════════════════════════════════════════════════
 -->
@@ -46,7 +44,7 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<title>项目研究计划甘特图</title>
+<title data-i18n="title">项目研究计划甘特图</title>
 <style>
   /* Default = Standard 16:9; toggle to Wide via JS (button or #wide hash) */
   @page { size: 13.333in 7.5in; margin: 0; }
@@ -138,6 +136,15 @@
     box-shadow: 0 1px 0 rgba(255,255,255,.18) inset, 0 4px 10px -3px rgba(46,111,158,.5);
   }
   .mode-bar button.active:hover { background: var(--y1); }
+  .mode-sep {
+    width: 1px; height: 18px; margin: 0 2px;
+    background: linear-gradient(to bottom, transparent, rgba(31,31,31,.18), transparent);
+  }
+  #btnLang {
+    /* when in zh-CN, show "EN" as the available switch; when in en, show "中" */
+    font-variant: small-caps;
+  }
+  #btnLang .lbl-active { font-weight: 700; color: var(--y1); }
   .mode-hint {
     position: fixed; top: 14px; left: 14px; z-index: 9999;
     background: rgba(255,251,230,.92);
@@ -282,8 +289,11 @@
   .year-tag.y1 { background: var(--y1); } .year-tag.y2 { background: var(--y2); }
   .year-tag.y3 { background: var(--y3); } .year-tag.y4 { background: var(--y4); }
   .year-summary {
-    margin-left: 12px; color: #1a1a1a; font-size: 14px; letter-spacing: 0.3px;
+    margin-left: 12px; color: #1a1a1a; font-size: 13px; letter-spacing: 0.2px;
     font-weight: 700;     /* bolder + larger */
+    /* `display:block` + `min-width:0` are required for `text-overflow: ellipsis`
+       to actually truncate inside a flex parent */
+    display: block; flex: 1; min-width: 0;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
 
@@ -367,18 +377,20 @@
 </style>
 </head>
 <body>
-<!-- Mode switcher (屏幕显示，打印/导出 PDF 时自动隐藏) -->
-<div class="mode-hint">选择版式后按 Ctrl/Cmd+P 导出 PDF</div>
-<div class="mode-bar">
-  <button id="btnStandard" class="active" onclick="setMode('standard')">标准 16:9 (13.33×7.5in)</button>
-  <button id="btnWide"     onclick="setMode('wide')">宽幅 2.45:1 (18.38×7.5in)</button>
+<!-- Mode + Language switcher (屏幕显示，打印/导出 PDF 时自动隐藏) -->
+<div class="mode-hint" data-i18n="hint">选择版式与语言后按 Ctrl/Cmd+P 导出 PDF</div>
+<div class="mode-bar" role="toolbar" aria-label="Mode and language">
+  <button id="btnStandard" class="active" onclick="setMode('standard')" data-i18n="btn-std">标准 16:9 (13.33×7.5in)</button>
+  <button id="btnWide"     onclick="setMode('wide')" data-i18n="btn-wide">宽幅 2.45:1 (18.38×7.5in)</button>
+  <span class="mode-sep" aria-hidden="true"></span>
+  <button id="btnLang"     onclick="toggleLang()" title="Switch language">中 / EN</button>
 </div>
 <div class="page">
 
   <div class="header">
     <div class="title-wrap">
       <div class="title-bar"></div>
-      <div class="title-text">项目研究计划甘特图<span class="en">Gantt Chart of Research Plan</span></div>
+      <div class="title-text" data-i18n="title-text">项目研究计划甘特图<span class="en">Gantt Chart of Research Plan</span></div>
     </div>
     <div class="meta">
       <div class="label">RESEARCH PERIOD</div>
@@ -387,7 +399,7 @@
   </div>
 
   <div class="timeline-wrap">
-    <div class="tasks-label">研究内容 / RESEARCH TASKS</div>
+    <div class="tasks-label" data-i18n="tasks-label">研究内容 / RESEARCH TASKS</div>
     <div class="timeline">
       <div class="quarters">
         <span>Q3</span><span>Q4</span>
@@ -419,12 +431,12 @@
   </div>
 
   <div class="footer">
-    <div class="legend">
-      <div class="legend-item"><span class="legend-swatch" style="background:#2e6f9e"></span>第 1 年度</div>
-      <div class="legend-item"><span class="legend-swatch" style="background:#2e7d4f"></span>第 2 年度</div>
-      <div class="legend-item"><span class="legend-swatch" style="background:#b85a1e"></span>第 3 年度</div>
-      <div class="legend-item"><span class="legend-swatch" style="background:#6e3f8a"></span>第 4 年度</div>
-      <div class="legend-item"><span class="legend-arrow"></span>任务依赖</div>
+    <div class="legend" id="legend">
+      <div class="legend-item"><span class="legend-swatch" style="background:#2e6f9e"></span><span data-i18n="yr1">第 1 年度</span></div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#2e7d4f"></span><span data-i18n="yr2">第 2 年度</span></div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#b85a1e"></span><span data-i18n="yr3">第 3 年度</span></div>
+      <div class="legend-item"><span class="legend-swatch" style="background:#6e3f8a"></span><span data-i18n="yr4">第 4 年度</span></div>
+      <div class="legend-item"><span class="legend-arrow"></span><span data-i18n="dep">任务依赖</span></div>
     </div>
     <div id="footerSubtitle">示例项目副标题（请填写研究项目完整名称）</div>
   </div>
@@ -432,54 +444,152 @@
 
 <script>
 // ═══════════════════════════════════════════════════════════════════════════
-// 1) 实例数据 · EDIT THIS SECTION  (模板由 2) 3) 4) 区段提供，勿改)
+// 0) I18N  ·  双语词典 + applyLang()  (Do not edit unless extending UI text)
 // ═══════════════════════════════════════════════════════════════════════════
-// 注意：JS Date 的月份从 0 开始（6 = 7月）
-// TOTAL_DAYS = (结束日 - 开始日) 的天数
-//   36个月 → 1095  48个月 → 1461  60个月 → 1826
-const START       = new Date(2024, 6, 1);     // 项目开始 (年, 月-1, 日)
-const TOTAL_DAYS  = 1095;                     // 总天数
+const I18N = {
+  "zh-CN": {
+    "title":       "项目研究计划甘特图",
+    "title-text":  '项目研究计划甘特图<span class="en">Gantt Chart of Research Plan</span>',
+    "hint":        "选择版式与语言后按 Ctrl/Cmd+P 导出 PDF",
+    "btn-std":     "标准 16:9 (13.33×7.5in)",
+    "btn-wide":    "宽幅 2.45:1 (18.38×7.5in)",
+    "tasks-label": "研究内容 / RESEARCH TASKS",
+    "yr1":         "第 1 年度",
+    "yr2":         "第 2 年度",
+    "yr3":         "第 3 年度",
+    "yr4":         "第 4 年度",
+    "dep":         "任务依赖",
+    "year-card":   yr => `第 ${yr} 年度`,
+  },
+  "en": {
+    "title":       "Research Plan Gantt Chart",
+    "title-text":  'Research Plan Gantt Chart',
+    "hint":        "Pick a layout + language, then press Ctrl/Cmd+P to export PDF",
+    "btn-std":     "Standard 16:9 (13.33×7.5 in)",
+    "btn-wide":    "Wide 2.45:1 (18.38×7.5 in)",
+    "tasks-label": "Research Tasks",
+    "yr1":         "Year 1",
+    "yr2":         "Year 2",
+    "yr3":         "Year 3",
+    "yr4":         "Year 4",
+    "dep":         "Dependency",
+    "year-card":   yr => `Year ${yr}`,
+  },
+};
 
+function parseHashParams() {
+  const h = (window.location.hash || "").replace(/^#/, "");
+  const out = {};
+  h.split("&").forEach(kv => {
+    const [k, v] = kv.split("=");
+    if (k) out[k] = v || true;
+  });
+  return out;
+}
+
+let CURRENT_LANG = (() => {
+  const p = parseHashParams();
+  if (p.lang === "en" || p.lang === "zh-CN") return p.lang;
+  return "zh-CN"; //  default
+})();
+
+function applyLang(lang) {
+  CURRENT_LANG = lang;
+  const dict = I18N[lang];
+  if (!dict) return;
+  document.documentElement.lang = (lang === "en") ? "en" : "zh-CN";
+  // Static data-i18n slots
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (dict[key] != null && el.tagName !== "TITLE") {
+      el.innerHTML = dict[key];
+    } else if (dict[key] != null && el.tagName === "TITLE") {
+      el.textContent = dict[key];
+    }
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 1) INSTANCE DATA · EDIT THIS SECTION  (template logic in 2) 3) 4) — don't touch)
+// ═══════════════════════════════════════════════════════════════════════════
+// Note: JS Date months are 0-indexed (6 = July).
+// TOTAL_DAYS = number of days from START to project end
+//   36 months → 1095   48 months → 1461   60 months → 1826
+const START       = new Date(2024, 6, 1);     // project start (year, month-1, day)
+const TOTAL_DAYS  = 1095;                     // total days
+
+// Project defaults — these get pushed into the DOM on load.
+// Replace these with your own values; the rest of the file does not need editing.
 const PROJECT = {
-  title:    "项目研究计划甘特图",
-  titleEn:  "Gantt Chart of Research Plan",
-  subtitle: "示例项目副标题（请填写研究项目完整名称）",
+  subtitle: "示例项目副标题（请填写研究项目完整名称）",  // default zh-CN
   period:   "2024.07 — 2027.06",
   months:   "36 Months",
 };
 
-// ── DATA  任务数据 ──
-//   通用示例（请替换为您的实际任务）──────────────────────────────────
-//   s/e 是「示例可渲染」的占位日期（替换为真实日期后图表自动更新）
-const DATA = [
-  { yr:1, summary:"搭建平台、构建原型、夯实基础", color:"y1", tasks:[
-    {id:"1.1", name:"任务 1.1 名称", s:"2024-07-01", e:"2024-08-31"},
-    {id:"1.2", name:"任务 1.2 名称", s:"2024-09-01", e:"2025-01-15"},
-    {id:"1.3", name:"任务 1.3 名称", s:"2024-09-01", e:"2025-01-15"},
-    {id:"1.4", name:"任务 1.4 名称", s:"2024-09-01", e:"2024-12-31"},
-  ]},
-  { yr:2, summary:"方法优化、探针评价、建立模型", color:"y2", tasks:[
-    {id:"2.1", name:"任务 2.1 名称", s:"2025-01-15", e:"2025-05-15"},
-    {id:"2.2", name:"任务 2.2 名称", s:"2025-01-15", e:"2025-06-15"},
-    {id:"2.3", name:"任务 2.3 名称", s:"2025-01-01", e:"2025-09-01"},
-    {id:"2.4", name:"任务 2.4 名称", s:"2025-09-01", e:"2025-12-31"},
-  ]},
-  { yr:3, summary:"系统实验、建库筛标、探索无探针", color:"y3", tasks:[
-    {id:"3.1", name:"任务 3.1 名称", s:"2026-01-01", e:"2026-04-01"},
-    {id:"3.2", name:"任务 3.2 名称", s:"2026-04-01", e:"2026-07-15"},
-    {id:"3.3", name:"任务 3.3 名称", s:"2026-07-15", e:"2026-11-01"},
-    {id:"3.4", name:"任务 3.4 名称", s:"2026-11-01", e:"2026-12-31"},
-  ]},
-  { yr:4, summary:"综合提升、应用延伸、成果定型", color:"y4", tasks:[
-    {id:"4.1", name:"任务 4.1 名称", s:"2027-01-01", e:"2027-03-15"},
-    {id:"4.2", name:"任务 4.2 名称", s:"2027-01-01", e:"2027-04-01"},
-    {id:"4.3", name:"任务 4.3 名称", s:"2027-04-01", e:"2027-05-15"},
-    {id:"4.4", name:"任务 4.4 名称", s:"2027-05-15", e:"2027-06-30"},
-  ]},
-];
+// Two DATA sets: one per language. Same task IDs, dates, and DEPS — only names differ.
+// To customize for your project: edit BOTH arrays identically (different text only).
+const DATA = {
+  "zh-CN": [
+    { yr:1, summary:"搭建平台、构建原型、夯实基础", color:"y1", tasks:[
+      {id:"1.1", name:"项目启动与总体方案细化",                          s:"2024-07-01", e:"2024-08-31"},
+      {id:"1.2", name:"文献调研与研究方法学综述",                          s:"2024-09-01", e:"2025-01-15"},
+      {id:"1.3", name:"关键平台与基线工具搭建",                            s:"2024-09-01", e:"2025-01-15"},
+      {id:"1.4", name:"前期实验条件优化与伦理准备",                        s:"2024-09-01", e:"2024-12-31"},
+    ]},
+    { yr:2, summary:"方法优化、模型建立、初步评价", color:"y2", tasks:[
+      {id:"2.1", name:"核心方法系统优化与参数标定",                        s:"2025-01-15", e:"2025-05-15"},
+      {id:"2.2", name:"关键指标体系建设与性能评估",                        s:"2025-01-15", e:"2025-06-15"},
+      {id:"2.3", name:"代表性实验验证与初步对照",                          s:"2025-01-01", e:"2025-09-01"},
+      {id:"2.4", name:"第 2 年度成果整理与阶段汇报",                       s:"2025-09-01", e:"2025-12-31"},
+    ]},
+    { yr:3, summary:"系统实验、数据库建设、深入分析", color:"y3", tasks:[
+      {id:"3.1", name:"多批次多变量系统性实验",                            s:"2026-01-01", e:"2026-04-01"},
+      {id:"3.2", name:"数据管理与关键指标筛选",                            s:"2026-04-01", e:"2026-07-15"},
+      {id:"3.3", name:"拓展方法探索与对比分析",                            s:"2026-07-15", e:"2026-11-01"},
+      {id:"3.4", name:"第 3 年度成果汇总与论文撰写",                       s:"2026-11-01", e:"2026-12-31"},
+    ]},
+    { yr:4, summary:"综合提升、应用验证、结题准备", color:"y4", tasks:[
+      {id:"4.1", name:"全项目结果整合与补充验证",                          s:"2027-01-01", e:"2027-03-15"},
+      {id:"4.2", name:"应用场景适配与平台验证",                            s:"2027-01-01", e:"2027-04-01"},
+      {id:"4.3", name:"数据库定稿、论文发表与知识产权申报",                 s:"2027-04-01", e:"2027-05-15"},
+      {id:"4.4", name:"项目总结材料准备与结题验收",                        s:"2027-05-15", e:"2027-06-30"},
+    ]},
+  ],
+  "en": [
+     { yr:1, summary:"Foundation, prototyping, baseline", color:"y1", tasks:[
+       {id:"1.1", name:"Project kickoff and master plan",                          s:"2024-07-01", e:"2024-08-31"},
+       {id:"1.2", name:"Literature review and methodological survey",              s:"2024-09-01", e:"2025-01-15"},
+       {id:"1.3", name:"Core platform and baseline tooling",                       s:"2024-09-01", e:"2025-01-15"},
+       {id:"1.4", name:"Pilot experiments and ethics preparation",                 s:"2024-09-01", e:"2024-12-31"},
+     ]},
+     { yr:2, summary:"Method optimization, model build, pilot", color:"y2", tasks:[
+       {id:"2.1", name:"Systematic method optimization and parameter calibration", s:"2025-01-15", e:"2025-05-15"},
+       {id:"2.2", name:"Key-metric system build-up and performance audit",         s:"2025-01-15", e:"2025-06-15"},
+       {id:"2.3", name:"Representative experiments and preliminary comparison",     s:"2025-01-01", e:"2025-09-01"},
+       {id:"2.4", name:"Year-2 results packaging and milestone review",            s:"2025-09-01", e:"2025-12-31"},
+     ]},
+     { yr:3, summary:"Full-scale experiments, database, analysis", color:"y3", tasks:[
+       {id:"3.1", name:"Multi-batch, multi-variable systematic experiments",       s:"2026-01-01", e:"2026-04-01"},
+       {id:"3.2", name:"Data curation and key-metric screening",                   s:"2026-04-01", e:"2026-07-15"},
+       {id:"3.3", name:"Method extension and comparative analysis",                s:"2026-07-15", e:"2026-11-01"},
+       {id:"3.4", name:"Year-3 results synthesis and manuscript draft",            s:"2026-11-01", e:"2026-12-31"},
+     ]},
+     { yr:4, summary:"Integration, validation, close-out", color:"y4", tasks:[
+       {id:"4.1", name:"Cross-year result integration and supplementary validation",s:"2027-01-01", e:"2027-03-15"},
+       {id:"4.2", name:"Application scenario adaptation and platform validation",   s:"2027-01-01", e:"2027-04-01"},
+       {id:"4.3", name:"Database finalization, manuscripts and IP filings",        s:"2027-04-01", e:"2027-05-15"},
+       {id:"4.4", name:"Close-out package preparation and final review",            s:"2027-05-15", e:"2027-06-30"},
+     ]},
+   ],
+};
 
-// ── DEPS  任务依赖 ──
-//   通用示例（请替换为您的实际依赖）────────────────────────────────
+const PROJECT_EN = {
+  subtitle: "Sample project subtitle — replace with your project's full title",
+  period:   "Jul 2024 — Jun 2027",
+  months:   "36 Months",
+};
+
+// DEPS are language-independent (task IDs are the same in both DATA sets)
 const DEPS = [
   ["1.1","1.2"], ["1.1","1.3"], ["1.1","1.4"],
   ["1.2","2.1"], ["1.3","2.2"], ["1.4","2.3"],
@@ -491,29 +601,45 @@ const DEPS = [
   ["4.3","4.4"],
 ];
 
-// ═══════════════════════════════════════════════════════════════════════════
-// 2) HEADER / FOOTER  ·  把 PROJECT 写进 DOM
-// ═══════════════════════════════════════════════════════════════════════════
-document.getElementById("metaDate").innerHTML =
-  `${PROJECT.period} &nbsp;·&nbsp; <span class="months">${PROJECT.months}</span>`;
-document.getElementById("footerSubtitle").textContent = PROJECT.subtitle;
+// Pick the active DATA based on language
+function activeData()  { return DATA[CURRENT_LANG] || DATA["zh-CN"]; }
+function activeProj() {
+  // Return the project meta that matches the current language.
+  // Defaults to zh-CN; English version overrides subtitle, period, months.
+  return CURRENT_LANG === "en" ? { ...PROJECT, ...PROJECT_EN } : PROJECT;
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 3) RENDER  ·  绘制任务列表
+// 2) HEADER / FOOTER  ·  Push active PROJECT into the DOM
+// ═══════════════════════════════════════════════════════════════════════════
+function writeProjectToDom() {
+  const p = activeProj();
+  document.getElementById("metaDate").innerHTML =
+    `${p.period} &nbsp;·&nbsp; <span class="months">${p.months}</span>`;
+  document.getElementById("footerSubtitle").textContent = p.subtitle;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+// 3) RENDER  ·  Build the left-column task list (must rerun on lang switch)
 // ═══════════════════════════════════════════════════════════════════════════
 const tasksEl = document.getElementById("tasks");
-DATA.forEach(yr => {
-  const yrRow = document.createElement("div");
-  yrRow.className = "year-row";
-  yrRow.innerHTML = `<span class="year-tag ${yr.color}">第 ${yr.yr} 年度</span><span class="year-summary">${yr.summary}</span>`;
-  tasksEl.appendChild(yrRow);
-  yr.tasks.forEach(t => {
-    const tr = document.createElement("div");
-    tr.className = "task-row";
-    tr.innerHTML = `<div class="task-name"><span class="idx">${t.id}</span>${t.name}</div>`;
-    tasksEl.appendChild(tr);
+function renderTasksColumn() {
+  tasksEl.innerHTML = "";
+  const dict = I18N[CURRENT_LANG];
+  const data = activeData();
+  data.forEach(yr => {
+    const yrRow = document.createElement("div");
+    yrRow.className = "year-row";
+    yrRow.innerHTML = `<span class="year-tag ${yr.color}">${dict["year-card"](yr.yr)}</span><span class="year-summary">${yr.summary}</span>`;
+    tasksEl.appendChild(yrRow);
+    yr.tasks.forEach(t => {
+      const tr = document.createElement("div");
+      tr.className = "task-row";
+      tr.innerHTML = `<div class="task-name"><span class="idx">${t.id}</span>${t.name}</div>`;
+      tasksEl.appendChild(tr);
+    });
   });
-});
+}
 
 // ═══════════════════════════════════════════════════════════════════════════
 // 4) BARS + ARROWS  ·  绘制任务条和依赖箭头
@@ -543,7 +669,7 @@ function render() {
   // Build task lookup with geometry (single source of truth)
   const taskById = {};
   let idx = 0;
-  DATA.forEach(yr => {
+  activeData().forEach(yr => {
     idx++; // year row
     yr.tasks.forEach(t => {
       taskById[t.id] = {
@@ -557,7 +683,7 @@ function render() {
   });
 
   // Draw bars
-  DATA.forEach(yr => {
+  activeData().forEach(yr => {
     yr.tasks.forEach(t => {
       const info = taskById[t.id];
       const bar = document.createElement("div");
@@ -654,9 +780,12 @@ window.addEventListener("load",   () => requestAnimationFrame(render));
 window.addEventListener("resize", () => requestAnimationFrame(render));
 
 // ═══════════════════════════════════════════════════════════════════════════
-// 5) MODE SWITCHER  ·  标准 16:9 / 宽幅 2.45:1
+// 5) MODE SWITCHER  ·  Layout + i18n
 // ═══════════════════════════════════════════════════════════════════════════
+let CURRENT_MODE = "standard";   // "standard" (16:9) | "wide" (2.45:1)
+
 function setMode(mode) {
+  CURRENT_MODE = mode;
   const isWide = (mode === "wide");
   document.body.classList.toggle("wide", isWide);
   document.getElementById("btnStandard").classList.toggle("active", !isWide);
@@ -676,9 +805,76 @@ function setMode(mode) {
   requestAnimationFrame(render);
 }
 
-// Honor URL hash on load: #standard (default) or #wide
+function setLang(lang) {
+  if (lang !== "en" && lang !== "zh-CN") return;
+  applyLang(lang);
+  writeProjectToDom();
+  renderTasksColumn();
+  updateLangButton();
+  requestAnimationFrame(render);
+  // Sync the URL hash so the state is shareable / persistence across reload
+  syncHash();
+}
+
+// Toggle between zh-CN and en; also accessible from the btnLang click handler
+function toggleLang() {
+  setLang(CURRENT_LANG === "en" ? "zh-CN" : "en");
+}
+
+// Reflect the current language on the toggle button:
+//   - when in zh-CN, show "中 / EN" with 中 bolded
+//   - when in en,    show "中 / EN" with EN bolded
+function updateLangButton() {
+  const btn = document.getElementById("btnLang");
+  if (!btn) return;
+  if (CURRENT_LANG === "en") {
+    btn.innerHTML = '中 / <span class="lbl-active">EN</span>';
+    btn.title = "Switch to 中文";
+  } else {
+    btn.innerHTML = '<span class="lbl-active">中</span> / EN';
+    btn.title = "Switch to English";
+  }
+}
+
+function syncHash() {
+  const params = [];
+  if (CURRENT_MODE !== "standard") params.push(CURRENT_MODE);
+  if (CURRENT_LANG !== "zh-CN")     params.push(`lang=${CURRENT_LANG}`);
+  const newHash = params.length ? "#" + params.join("&") : "";
+  if (window.location.hash !== newHash) {
+    history.replaceState(null, "", window.location.pathname + newHash);
+  }
+}
+
+// Render-everything entry point (called once on load + on any switch)
+function renderAll() {
+  applyLang(CURRENT_LANG);
+  writeProjectToDom();
+  renderTasksColumn();
+  updateLangButton();
+  render();
+}
+
+// Apply URL-hash state on initial load: #standard|#wide, #lang=zh-CN|#lang=en
 window.addEventListener("DOMContentLoaded", () => {
-  if (window.location.hash === "#wide") setMode("wide");
+  const p = parseHashParams();
+  if (p.lang === "en") applyLang("en");
+  if (p.wide || p.standard) {
+    setMode(p.wide ? "wide" : "standard");
+  } else if (window.location.hash === "#wide") {
+    setMode("wide");
+  }
+  renderAll();
+  // Keep CURRENT_MODE in sync with what setMode() did
+  syncHash();
+});
+
+// Hook the mode-switcher buttons to also update the URL hash
+["btnStandard","btnWide"].forEach(id => {
+  document.getElementById(id).addEventListener("click", () => {
+    setMode(id === "btnWide" ? "wide" : "standard");
+    syncHash();
+  });
 });
 </script>
 </body>

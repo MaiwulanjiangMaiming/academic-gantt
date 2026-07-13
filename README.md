@@ -1,6 +1,6 @@
 # Academic Research Gantt
 
-> A single-file HTML template that renders publication-quality **16:9** and **2.45:1** Gantt charts for academic research proposals, opening reports, mid-term reviews, and final defenses. **WYSIWYG → Print-to-PDF → Drop into PPT.** Zero dependencies, zero build, zero CDN.
+> A single-file, bilingual HTML template that renders publication-quality **16:9** and **2.45:1** Gantt charts for academic research proposals, opening reports, mid-term reviews, and final defenses. **WYSIWYG → Print-to-PDF → Drop into PPT.** Zero dependencies, zero build, zero CDN. **Language toggle built in.**
 
 Licensed under [CC BY-NC 4.0](./LICENSE) — free for personal use with attribution, **commercial use prohibited**.
 
@@ -8,12 +8,15 @@ Licensed under [CC BY-NC 4.0](./LICENSE) — free for personal use with attribut
 
 ## Preview
 
+Chinese (default) — top row. English (`?#lang=en`) — bottom row.
+
 | Standard 16:9 (13.33 × 7.5 in) | Wide 2.45:1 (18.38 × 7.5 in) |
 |:---:|:---:|
 | ![standard](./screenshots/standard.png) | ![wide](./screenshots/wide.png) |
-| Use when the Gantt chart fills the entire PPT slide | Use when PPT has surrounding titles, footers, or annotations |
+| **English** — same chart with one click of the `中 / EN` button | |
+| ![standard-en](./screenshots/en-standard.png) | ![wide-en](./screenshots/en-wide.png) |
 
-> Both previews are actual renderings of `gantt.html` with its default placeholder data, captured via Chrome headless → PDF → PNG. What you see is exactly what you'll get in your browser.
+> All four previews are **actual renderings** of `gantt.html` with its default placeholder data, captured via Chrome headless → PDF → PNG. What you see is exactly what you'll get in your browser.
 
 ---
 
@@ -21,24 +24,25 @@ Licensed under [CC BY-NC 4.0](./LICENSE) — free for personal use with attribut
 
 Most academic-template Gantt charts force you to choose between:
 
-1. **Heavyweight tools** — MS Project, Smartsheet, Tom's Planner — require accounts, exports, manual adjustments, and you still end up with a screenshot that looks like Excel.
+1. **Heavyweight tools** — MS Project, Smartsheet, Tom's Planner — require accounts, manual adjustments, and end up producing a screenshot that looks like Excel.
 2. **CSS-framework generators** — pull in 200 KB of Tailwind or D3, ship a build step, and produce a chart that doesn't match your institution's brand colors.
 3. **Hand-crafted SVG** — beautiful, but every change is a code change.
 
-This template is option **(4)** — a single HTML file with ~150 lines of layout CSS, a few lines of Frappe-inspired SVG arrow routing, and one editable data block at the top. Open the file, edit five variables, hit Ctrl/Cmd+P, drag the PDF into PPT.
+This template is option **(4)** — a single HTML file with ~150 lines of layout CSS, a few lines of Frappe-inspired SVG arrow routing, and one editable data block at the top. Open the file, edit five variables, click **`中 / EN`** if you prefer English, hit Ctrl/Cmd+P, drag the PDF into PPT.
 
 ---
 
 ## Features
 
+- **Bilingual — built in** — Chinese (default) and English. A `中 / EN` button in the top-right toolbar toggles instantly without page reload. URL hash persists the choice (`#lang=en`).
 - **Zero dependencies** — one self-contained `gantt.html`. No npm, no CDN, no fonts to download.
-- **Two layouts in one file** — Standard 16:9 (PPT-fills-slide) and Wide 2.45:1 (PPT-with-surrounding-content). Toggle via the top-right button or URL hash (`#standard` / `#wide`).
-- **Print-to-PDF ready** — the screen-only switcher hides automatically via `@media print`; output is a single-page PDF sized to your chosen aspect ratio.
+- **Two layouts in one file** — Standard 16:9 (PPT-fills-slide) and Wide 2.45:1 (PPT-with-surrounding-content). Toggle via the toolbar or URL hash (`#standard` / `#wide`).
+- **Print-to-PDF ready** — toolbar hides automatically via `@media print`; output is a single-page PDF sized to your chosen aspect ratio.
 - **Frappe-style smart dependency arrows** — three routing cases (same-row straight, cross-row L-route, tight-fit U-route) chosen automatically so arrows never collide with other bars.
 - **Year-1 through Year-4 hierarchy** — one header band per year, exactly 4 tasks per year (optimal: 12–20 tasks total).
 - **Cross-year tasks supported** — a Year-1 task can finish in Year-2's first quarter without breaking the chart.
-- **Bilingual typography** — serif body (system Songti stack) + Times New Roman for numerals and English titles. Renders consistently on macOS, Windows, and Linux.
-- **Print fidelity preserved** — decorative shadows, blurs, and animations are loaded only for screen. The PDF you produce is byte-identical regardless of whether you've viewed the page interactively.
+- **Bilingual typography** — system Songti stack for body, Times New Roman for numerals and English titles. Renders consistently on macOS, Windows, and Linux.
+- **Print fidelity preserved** — decorative shadows, blurs, and animations are loaded only for screen. The PDF you produce is byte-identical regardless of whether you've viewed the page interactively, and regardless of language state.
 
 ---
 
@@ -57,27 +61,41 @@ xdg-open gantt.html
 start gantt.html
 ```
 
-A small mode-switcher panel appears in the top-right corner. The page will render with placeholder data.
+A **floating toolbar** appears in the top-right corner with three buttons:
+
+- `标准 16:9` / `Standard 16:9` — main slide layout
+- `宽幅 2.45:1` / `Wide 2.45:1` — wide layout for slides with surrounding content
+- `中 / EN` — language toggle (active language is bolded)
+
+PDF export hides this toolbar automatically.
 
 ### 2. Edit your project
 
-Open `gantt.html` and **only edit the top section** labeled `1) INSTANCE DATA · EDIT THIS SECTION`:
+Open `gantt.html` and **only edit the top section** labeled `0) I18N` and `1) INSTANCE DATA · EDIT THIS SECTION`:
 
 | Variable | Description |
 |----------|-------------|
 | `START` | Project start date — `new Date(year, month-1, day)` |
 | `TOTAL_DAYS` | Project duration in days (36 months → 1095; 48 months → 1461; 60 months → 1826) |
-| `PROJECT.title` / `subtitle` / `period` / `months` | Header text, footer subtitle, research period label, month count |
-| `DATA` | Task list — one object per year, four tasks each |
-| `DEPS` | Dependencies — `[[fromId, toId], ...]` |
+| `PROJECT.subtitle` / `period` / `months` | Default Chinese project meta (subtitle, period, month count) |
+| `PROJECT_EN.*` | English overrides for the same three fields |
+| `DATA["zh-CN"]` | Task list in Chinese — one entry per year, four tasks each |
+| `DATA["en"]` | Same task IDs / dates, English names/summaries — edit **both** arrays in lockstep |
+| `DEPS` | Dependencies — `[[fromId, toId], ...]` (language-independent) |
 
 > ⚠️ The render logic lives in sections `2)–5)`. **Do not edit those** unless you want to change the layout, arrow algorithm, or design tokens.
 
-### 3. Export to PDF
+### 3. Switch language (optional)
+
+- Click the `中 / EN` button in the toolbar, **or**
+- Append `#lang=en` (or `#lang=zh-CN`) to the URL, **or**
+- Share a deep link: `file:///…/gantt.html#lang=en&wide` opens English + wide layout.
+
+### 4. Export to PDF
 
 **Method A — Browser menu**
 
-1. Click the mode-switcher button for your chosen layout.
+1. Pick layout + language in the toolbar.
 2. Press `Ctrl/Cmd + P` → "Save as PDF".
 3. Set **Margins** to **None** (critical).
 4. Uncheck **Headers and footers** (critical).
@@ -86,40 +104,55 @@ Open `gantt.html` and **only edit the top section** labeled `1) INSTANCE DATA ·
 **Method B — Command line (batch / scripted)**
 
 ```bash
-# Standard 16:9
+# Chinese (default) — Standard 16:9
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --headless --disable-gpu --no-sandbox --no-pdf-header-footer \
-  --print-to-pdf=output_standard.pdf \
-  file://"$(pwd)/gantt.html#standard"
+  --print-to-pdf=output_zh_standard.pdf \
+  file://"$(pwd)/gantt.html"
 
-# Wide 2.45:1
+# English Wide 2.45:1
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
   --headless --disable-gpu --no-sandbox --no-pdf-header-footer \
-  --print-to-pdf=output_wide.pdf \
-  file://"$(pwd)/gantt.html#wide"
+  --print-to-pdf=output_en_wide.pdf \
+  file://"$(pwd)/gantt.html#lang=en&wide"
 ```
+
+URL hash combinations the template understands:
+
+| Hash | Effect |
+|------|--------|
+| (none) | Chinese, Standard 16:9 |
+| `#wide` | Chinese, Wide 2.45:1 |
+| `#lang=en` | English, Standard 16:9 |
+| `#lang=en&wide` | English, Wide 2.45:1 |
 
 ---
 
 ## Data format reference
 
-### `DATA` — each entry
+### `DATA` — each entry (Chinese version)
 
 ```js
-{ yr:1, summary:"Foundation, prototyping, baseline.", color:"y1", tasks:[
-  {id:"1.1", name:"Task 1.1 name", s:"YYYY-MM-DD", e:"YYYY-MM-DD"},
-  {id:"1.2", name:"Task 1.2 name", s:"YYYY-MM-DD", e:"YYYY-MM-DD"},
-  // ...
+{ yr:1, summary:"搭建平台、构建原型、夯实基础", color:"y1", tasks:[
+  {id:"1.1", name:"项目启动与总体方案细化", s:"YYYY-MM-DD", e:"YYYY-MM-DD"},
+]}
+```
+
+### `DATA["en"]` — same structure, English text
+
+```js
+{ yr:1, summary:"Foundation, prototyping, baseline", color:"y1", tasks:[
+  {id:"1.1", name:"Project kickoff and master plan", s:"YYYY-MM-DD", e:"YYYY-MM-DD"},
 ]}
 ```
 
 | Field | Required | Description |
 |-------|----------|-------------|
 | `yr` | yes | 1–4 |
-| `summary` | yes | Annual headline (8–16 characters renders best) |
+| `summary` | yes | Annual headline (≤ 40 characters renders best on one line) |
 | `color` | yes | `y1` (blue) / `y2` (green) / `y3` (orange) / `y4` (purple) |
 | `tasks[].id` | yes | Used by `DEPS` to reference this task |
-| `tasks[].name` | yes | Will be truncated if wider than the left column (~3.55 in) |
+| `tasks[].name` | yes | Will truncate with ellipsis if wider than the left column (~3.55 in) |
 | `tasks[].s` / `e` | yes | ISO dates; cross-year allowed |
 
 ### `DEPS` — each entry
@@ -128,7 +161,7 @@ Open `gantt.html` and **only edit the top section** labeled `1) INSTANCE DATA ·
 ["1.1","1.2"]   // 1.1 finishes → 1.2 starts
 ```
 
-`from` must come before `to` in time. Referenced `id`s must exist in `DATA`.
+`from` must come before `to` in time. Referenced `id`s must exist in **both** `DATA` arrays (they share the same task ID space).
 
 ### Color palette
 
@@ -167,17 +200,18 @@ The U-route is **bounded by the source bar's left edge** so its leftward sweep n
 
 ## Architecture
 
-The HTML file is structured into five clearly delimited sections, separated by `════` comments:
+The HTML file is structured into six clearly delimited sections, separated by `═══` comments:
 
 | Section | Lines | Purpose | Edit? |
 |---------|-------|---------|-------|
-| `1) INSTANCE DATA · EDIT THIS SECTION` | ~50 | `START`, `PROJECT`, `DATA`, `DEPS` — **your only edit zone** | ✅ Yes |
-| `2) HEADER / FOOTER` | ~10 | Pushes `PROJECT` into the DOM | ❌ No |
-| `3) RENDER` | ~20 | Builds the left-column task list | ❌ No |
+| `0) I18N` | ~60 | Bilingual dictionary, `applyLang()`, `toggleLang()` | ✅ Yes (extending UI text) |
+| `1) INSTANCE DATA · EDIT THIS SECTION` | ~80 | `START`, `PROJECT`, `PROJECT_EN`, `DATA["zh-CN"]`, `DATA["en"]`, `DEPS` — your primary edit zone | ✅ Yes |
+| `2) HEADER / FOOTER` | ~10 | Pushes the active project's meta into the DOM | ❌ No |
+| `3) RENDER` | ~20 | Builds the left-column task list (re-runs on language switch) | ❌ No |
 | `4) BARS + ARROWS` | ~110 | SVG arrow routing + bar geometry | ❌ No |
-| `5) MODE SWITCHER` | ~25 | Standard-vs-wide toggle + URL hash handler | ❌ No |
+| `5) MODE + LANGUAGE SWITCHER` | ~50 | Layout + i18n + URL hash sync | ❌ No |
 
-The CSS at the top of the file uses CSS custom properties for the entire palette, so rebranding is a one-line change.
+The CSS at the top of the file uses CSS custom properties for the entire palette, so rebranding is a one-line change. All decorative depth (shadows, blurs, hover lifts) is wrapped in `@media screen` and stripped under `@media print` so the PDF output is byte-identical to a static, unstyled render.
 
 ---
 
@@ -187,12 +221,14 @@ The CSS at the top of the file uses CSS custom properties for the entire palette
 academic-gantt/
 ├── LICENSE                  # CC BY-NC 4.0 — full text
 ├── README.md                # This file (English)
-├── README.zh-CN.md          # Chinese version (中文文档)
+├── README.zh-CN.md          # 中文文档 / Chinese version
 ├── .gitignore               # OS / IDE / PDF-output junk
-├── gantt.html               # The single source file (template + instance)
+├── gantt.html               # The single source file (template + bilingual instance)
 └── screenshots/
-    ├── standard.png         # 16:9 preview (actual render)
-    └── wide.png             # 2.45:1 preview (actual render)
+    ├── standard.png         # 16:9 preview (Chinese, default)
+    ├── wide.png             # 2.45:1 preview (Chinese, default)
+    ├── en-standard.png      # 16:9 preview (English, after toggling)
+    └── en-wide.png          # 2.45:1 preview (English, after toggling)
 ```
 
 ---
@@ -203,37 +239,20 @@ There is no build step. To iterate:
 
 1. Edit `gantt.html`.
 2. Reload in browser (Cmd/Ctrl+R).
-3. Switch modes / preview.
+3. Switch modes / language to verify both renderings.
+4. Click the toggle button to verify the URL hash updates.
 
-For a verification loop that catches layout breakage, run:
-
-```bash
-# Renders both modes to PDF and PNG (no manual clicking)
-./scripts/render-previews.sh  # See "Optional helpers" below
-```
-
----
-
-## Optional helpers
-
-A small helper script (`scripts/render-previews.sh`) regenerates both PNG previews from `gantt.html`. To add it:
+For a verification loop that catches layout breakage in both languages, regenerate all four PNGs:
 
 ```bash
-mkdir -p scripts
-cat > scripts/render-previews.sh <<'EOF'
-#!/usr/bin/env bash
-set -euo pipefail
-cd "$(dirname "$0")/.."
 CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
-for mode in standard wide; do
+for cfg in "zh-standard:" "zh-wide:wide" "en-standard:lang=en" "en-wide:lang=en&wide"; do
+  name="${cfg%%:*}"; hash="${cfg##*:}"
   "$CHROME" --headless --disable-gpu --no-sandbox --no-pdf-header-footer \
-    --print-to-pdf=screenshots/_tmp.pdf "file://$(pwd)/gantt.html#$mode"
-  sips -s format png screenshots/_tmp.pdf --out "screenshots/$mode.png" > /dev/null
-  rm screenshots/_tmp.pdf
+    --print-to-pdf=/tmp/_${name}.pdf "file://$(pwd)/gantt.html#$hash"
+  sips -s format png /tmp/_${name}.pdf --out "screenshots/${name}.png" > /dev/null
+  rm /tmp/_${name}.pdf
 done
-echo "Rendered screenshots/standard.png and screenshots/wide.png"
-EOF
-chmod +x scripts/render-previews.sh
 ```
 
 (On Linux / Windows substitute the Chrome binary path and use `pdftoppm -png` or `gswin64c` instead of `sips`.)
