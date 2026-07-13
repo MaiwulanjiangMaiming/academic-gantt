@@ -61,9 +61,22 @@
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* ── Typography ──
+       Default stack is EN-leaning serif (Hoefler/Charter/Source Serif/Cambria/Georgia).
+       CJK glyphs fall through to the Songti tail automatically because all of these
+       serifs ship with reasonable Han fallbacks on macOS/Windows; but we explicitly
+       list Source Han Serif SC & STSong so Chinese characters never look hollow. */
+  :root {
+    --font-serif-en: "Hoefler Text", "Cambria", "Source Serif Pro", "Source Serif 4",
+                     "Charter", "Iowan Old Style", "EB Garamond",
+                     "Apple Garamond", "Georgia", "Times New Roman", serif;
+    --font-serif-cn: "Songti SC", "STSong", "Source Han Serif SC", "Source Han Serif",
+                     "Noto Serif CJK SC", "Hiragino Mincho ProN", "SimSun", serif;
+    /* Combined stack: English serif first, then Chinese serif as universal fallback. */
+    --font-base: var(--font-serif-en), var(--font-serif-cn);
+  }
   html, body {
-    font-family: "Songti SC", "STSong", "Source Han Serif SC", "PingFang SC", "Hiragino Sans GB",
-                 "EB Garamond", "Source Serif Pro", "Iowan Old Style", Georgia, serif;
+    font-family: var(--font-base);
     color: var(--ink);
     background: var(--bg-page);
     -webkit-font-smoothing: antialiased;
@@ -79,6 +92,24 @@
         radial-gradient(1200px 600px at 20% 0%, rgba(46,111,158,.05), transparent 60%),
         radial-gradient(900px 500px at 100% 100%, rgba(110,63,138,.05), transparent 60%);
     }
+  }
+
+  /* When the document is in English, force the EN-leaning serif stack on titles,
+     year summaries, and other text-heavy containers. CJK glyphs still fall through
+     to Songti automatically (the tail of --font-serif-en still lists it). */
+  html[lang="en"] .title-text,
+  html[lang="en"] .year-summary,
+  html[lang="en"] .meta .date,
+  html[lang="en"] .task-name {
+    font-family: var(--font-serif-en);
+    /* Optical-size adjustment for sharper small-text rendering */
+    font-feature-settings: "kern" 1, "liga" 1;
+  }
+  /* When in Chinese, prefer the CN serif so the Hanzi stay fully Songti */
+  html[lang="zh-CN"] .title-text,
+  html[lang="zh-CN"] .year-summary,
+  html[lang="zh-CN"] .meta .date {
+    font-family: var(--font-serif-cn);
   }
 
   .page {
@@ -290,7 +321,7 @@
   .year-tag.y3 { background: var(--y3); } .year-tag.y4 { background: var(--y4); }
   .year-summary {
     margin-left: 12px; color: #1a1a1a; font-size: 13px; letter-spacing: 0.2px;
-    font-weight: 700;     /* bolder + larger */
+    font-weight: 400;     /* regular — the title at the top is the one that stays bold */
     /* `display:block` + `min-width:0` are required for `text-overflow: ellipsis`
        to actually truncate inside a flex parent */
     display: block; flex: 1; min-width: 0;
@@ -311,12 +342,12 @@
     width: 3.55in; flex: 0 0 3.55in;
     font-size: 12px; color: #1a1a1a; display: flex; align-items: center;
     gap: 8px; padding-right: 4px; line-height: 1.2;
-    font-weight: 600;     /* bolder */
+    font-weight: 400;     /* regular — only the page title stays bold */
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .task-name .idx {
     color: var(--ink-soft); font-style: italic; font-size: 11px; min-width: 26px;
-    font-family: "Times New Roman", "EB Garamond", serif; font-weight: 600;
+    font-family: "Times New Roman", "EB Garamond", serif; font-weight: 400;
   }
 
   /* ── Bars ──────────────────────────────────── */
@@ -558,27 +589,27 @@ const DATA = {
   "en": [
      { yr:1, summary:"Foundation, prototyping, baseline", color:"y1", tasks:[
        {id:"1.1", name:"Project kickoff and master plan",                          s:"2024-07-01", e:"2024-08-31"},
-       {id:"1.2", name:"Literature review and methodological survey",              s:"2024-09-01", e:"2025-01-15"},
+       {id:"1.2", name:"Literature review and survey",                              s:"2024-09-01", e:"2025-01-15"},
        {id:"1.3", name:"Core platform and baseline tooling",                       s:"2024-09-01", e:"2025-01-15"},
-       {id:"1.4", name:"Pilot experiments and ethics preparation",                 s:"2024-09-01", e:"2024-12-31"},
+       {id:"1.4", name:"Pilot experiments and ethics prep",                        s:"2024-09-01", e:"2024-12-31"},
      ]},
      { yr:2, summary:"Method optimization, model build, pilot", color:"y2", tasks:[
-       {id:"2.1", name:"Systematic method optimization and parameter calibration", s:"2025-01-15", e:"2025-05-15"},
-       {id:"2.2", name:"Key-metric system build-up and performance audit",         s:"2025-01-15", e:"2025-06-15"},
-       {id:"2.3", name:"Representative experiments and preliminary comparison",     s:"2025-01-01", e:"2025-09-01"},
-       {id:"2.4", name:"Year-2 results packaging and milestone review",            s:"2025-09-01", e:"2025-12-31"},
+       {id:"2.1", name:"Systematic method optimization",                           s:"2025-01-15", e:"2025-05-15"},
+       {id:"2.2", name:"Key-metric system build-up and audit",                     s:"2025-01-15", e:"2025-06-15"},
+       {id:"2.3", name:"Representative experiments and comparison",                 s:"2025-01-01", e:"2025-09-01"},
+       {id:"2.4", name:"Year-2 results packaging and review",                      s:"2025-09-01", e:"2025-12-31"},
      ]},
      { yr:3, summary:"Full-scale experiments, database, analysis", color:"y3", tasks:[
-       {id:"3.1", name:"Multi-batch, multi-variable systematic experiments",       s:"2026-01-01", e:"2026-04-01"},
-       {id:"3.2", name:"Data curation and key-metric screening",                   s:"2026-04-01", e:"2026-07-15"},
-       {id:"3.3", name:"Method extension and comparative analysis",                s:"2026-07-15", e:"2026-11-01"},
-       {id:"3.4", name:"Year-3 results synthesis and manuscript draft",            s:"2026-11-01", e:"2026-12-31"},
+       {id:"3.1", name:"Multi-batch systematic experiments",                        s:"2026-01-01", e:"2026-04-01"},
+       {id:"3.2", name:"Data curation and metric screening",                       s:"2026-04-01", e:"2026-07-15"},
+       {id:"3.3", name:"Method extension and comparison",                          s:"2026-07-15", e:"2026-11-01"},
+       {id:"3.4", name:"Year-3 results synthesis and draft",                       s:"2026-11-01", e:"2026-12-31"},
      ]},
      { yr:4, summary:"Integration, validation, close-out", color:"y4", tasks:[
-       {id:"4.1", name:"Cross-year result integration and supplementary validation",s:"2027-01-01", e:"2027-03-15"},
-       {id:"4.2", name:"Application scenario adaptation and platform validation",   s:"2027-01-01", e:"2027-04-01"},
-       {id:"4.3", name:"Database finalization, manuscripts and IP filings",        s:"2027-04-01", e:"2027-05-15"},
-       {id:"4.4", name:"Close-out package preparation and final review",            s:"2027-05-15", e:"2027-06-30"},
+       {id:"4.1", name:"Cross-year result integration",                            s:"2027-01-01", e:"2027-03-15"},
+       {id:"4.2", name:"Application scenario adaptation",                           s:"2027-01-01", e:"2027-04-01"},
+       {id:"4.3", name:"Database finalization and manuscripts",                    s:"2027-04-01", e:"2027-05-15"},
+       {id:"4.4", name:"Close-out package preparation and review",                  s:"2027-05-15", e:"2027-06-30"},
      ]},
    ],
 };
