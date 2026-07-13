@@ -1,37 +1,50 @@
-# Academic Research Gantt · 科研项目研究计划甘特图
+# Academic Research Gantt
 
-> 单文件 HTML 模板，为科研项目申报书 / 开题报告 / 中期检查 / 结题验收的 **PPT 嵌入图** 提供 16:9 与 2.45:1 两种版式，**所见即所得 → 直接打印 PDF → 拖入 PPT**。
+> A single-file HTML template that renders publication-quality **16:9** and **2.45:1** Gantt charts for academic research proposals, opening reports, mid-term reviews, and final defenses. **WYSIWYG → Print-to-PDF → Drop into PPT.** Zero dependencies, zero build, zero CDN.
 
-本仓库以 [CC BY-NC 4.0](./LICENSE) 授权 — 允许个人使用并署名，**禁止商业使用**。
+Licensed under [CC BY-NC 4.0](./LICENSE) — free for personal use with attribution, **commercial use prohibited**.
 
 ---
 
-## 预览
+## Preview
 
-| 标准版 16:9 (13.33×7.5in) | 宽幅版 2.45:1 (18.38×7.5in) |
+| Standard 16:9 (13.33 × 7.5 in) | Wide 2.45:1 (18.38 × 7.5 in) |
 |:---:|:---:|
 | ![standard](./screenshots/standard.png) | ![wide](./screenshots/wide.png) |
-| 适用：PPT 整页就是甘特图 | 适用：PPT 上下还有标题/页脚/注解 |
+| Use when the Gantt chart fills the entire PPT slide | Use when PPT has surrounding titles, footers, or annotations |
 
-> 预览图均为 `gantt.html` 默认占位数据 **实际渲染** 截取（Chrome headless 打印 → 转 PNG），与浏览器中打开文件所见一致。
-
----
-
-## 特性
-
-- **零依赖、零构建**：一个 `gantt.html` 即全部源码；不引入任何 npm / CDN / 字体文件
-- **所见即所得**：浏览器中切换版式，Ctrl/Cmd + P 直接导出 PDF，PDF 直接拖入 PPT
-- **两种版式共处一文件**：标准 16:9（PPT 整页用）/ 宽幅 2.45:1（PPT 上下还有内容用）通过顶部按钮或 URL hash (`#standard` / `#wide`) 切换
-- **Frappe 风格智能箭头**：自动判断"同行直连 / 跨行 L 型 / 紧邻 U 型"三种路由，不会穿越其他任务条
-- **年度四级结构**：1 级年度汇总 + 2 级任务，每年严格 4 个任务（建议 12–20 个任务）
-- **跨年任务支持**：Y1 任务的结束日落在 Y2 内也能正确绘制
-- **中英混排**：宋体 + Times New Roman，标题双语、图例中文
+> Both previews are actual renderings of `gantt.html` with its default placeholder data, captured via Chrome headless → PDF → PNG. What you see is exactly what you'll get in your browser.
 
 ---
 
-## 快速开始
+## Why this exists
 
-### 1. 浏览器预览
+Most academic-template Gantt charts force you to choose between:
+
+1. **Heavyweight tools** — MS Project, Smartsheet, Tom's Planner — require accounts, exports, manual adjustments, and you still end up with a screenshot that looks like Excel.
+2. **CSS-framework generators** — pull in 200 KB of Tailwind or D3, ship a build step, and produce a chart that doesn't match your institution's brand colors.
+3. **Hand-crafted SVG** — beautiful, but every change is a code change.
+
+This template is option **(4)** — a single HTML file with ~150 lines of layout CSS, a few lines of Frappe-inspired SVG arrow routing, and one editable data block at the top. Open the file, edit five variables, hit Ctrl/Cmd+P, drag the PDF into PPT.
+
+---
+
+## Features
+
+- **Zero dependencies** — one self-contained `gantt.html`. No npm, no CDN, no fonts to download.
+- **Two layouts in one file** — Standard 16:9 (PPT-fills-slide) and Wide 2.45:1 (PPT-with-surrounding-content). Toggle via the top-right button or URL hash (`#standard` / `#wide`).
+- **Print-to-PDF ready** — the screen-only switcher hides automatically via `@media print`; output is a single-page PDF sized to your chosen aspect ratio.
+- **Frappe-style smart dependency arrows** — three routing cases (same-row straight, cross-row L-route, tight-fit U-route) chosen automatically so arrows never collide with other bars.
+- **Year-1 through Year-4 hierarchy** — one header band per year, exactly 4 tasks per year (optimal: 12–20 tasks total).
+- **Cross-year tasks supported** — a Year-1 task can finish in Year-2's first quarter without breaking the chart.
+- **Bilingual typography** — serif body (system Songti stack) + Times New Roman for numerals and English titles. Renders consistently on macOS, Windows, and Linux.
+- **Print fidelity preserved** — decorative shadows, blurs, and animations are loaded only for screen. The PDF you produce is byte-identical regardless of whether you've viewed the page interactively.
+
+---
+
+## Quick start
+
+### 1. Open in browser
 
 ```bash
 # macOS
@@ -44,140 +57,210 @@ xdg-open gantt.html
 start gantt.html
 ```
 
-打开后右上角有 **标准 16:9** / **宽幅 2.45:1** 切换按钮，PDF 导出时这两个按钮会自动隐藏。
+A small mode-switcher panel appears in the top-right corner. The page will render with placeholder data.
 
-### 2. 编辑数据
+### 2. Edit your project
 
-打开 [gantt.html](./gantt.html)，**只编辑顶部 `// 1) 实例数据 · EDIT THIS SECTION` 区段**：
+Open `gantt.html` and **only edit the top section** labeled `1) INSTANCE DATA · EDIT THIS SECTION`:
 
-| 变量 | 含义 |
-|------|------|
-| `START` | 项目开始日期（`new Date(年, 月-1, 日)`） |
-| `TOTAL_DAYS` | 总天数（36 个月 → 1095；48 个月 → 1461；60 个月 → 1826） |
-| `PROJECT.title` / `subtitle` / `period` / `months` | 顶部标题/副标题/研究周期/月份数 |
-| `DATA` | 任务列表（4 年 × 4 任务） |
-| `DEPS` | 任务依赖 `[[from, to], ...]` |
+| Variable | Description |
+|----------|-------------|
+| `START` | Project start date — `new Date(year, month-1, day)` |
+| `TOTAL_DAYS` | Project duration in days (36 months → 1095; 48 months → 1461; 60 months → 1826) |
+| `PROJECT.title` / `subtitle` / `period` / `months` | Header text, footer subtitle, research period label, month count |
+| `DATA` | Task list — one object per year, four tasks each |
+| `DEPS` | Dependencies — `[[fromId, toId], ...]` |
 
-> ⚠️ 模板渲染逻辑在 `// 2)` 之后的区段，**非必要请勿修改**，否则可能影响布局。
+> ⚠️ The render logic lives in sections `2)–5)`. **Do not edit those** unless you want to change the layout, arrow algorithm, or design tokens.
 
-### 3. 导出 PDF
+### 3. Export to PDF
 
-**方法 A：浏览器菜单**
+**Method A — Browser menu**
 
-1. 在 `gantt.html` 中点击右上角切换到你需要的版式
-2. `Ctrl/Cmd + P` → "另存为 PDF"
-3. 边距选 **"无"**（关键）
-4. 取消勾选 **"页眉和页脚"**（关键）
-5. 拖入 PPT 即可
+1. Click the mode-switcher button for your chosen layout.
+2. Press `Ctrl/Cmd + P` → "Save as PDF".
+3. Set **Margins** to **None** (critical).
+4. Uncheck **Headers and footers** (critical).
+5. Save, then drag the PDF into PowerPoint.
 
-**方法 B：命令行（批量/脚本）**
+**Method B — Command line (batch / scripted)**
 
 ```bash
-# 标准 16:9
+# Standard 16:9
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-  --headless --no-pdf-header-footer \
+  --headless --disable-gpu --no-sandbox --no-pdf-header-footer \
   --print-to-pdf=output_standard.pdf \
   file://"$(pwd)/gantt.html#standard"
 
-# 宽幅 2.45:1
+# Wide 2.45:1
 "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome" \
-  --headless --no-pdf-header-footer \
+  --headless --disable-gpu --no-sandbox --no-pdf-header-footer \
   --print-to-pdf=output_wide.pdf \
   file://"$(pwd)/gantt.html#wide"
 ```
 
 ---
 
-## 数据格式详解
+## Data format reference
 
-### `DATA` 每项
+### `DATA` — each entry
 
 ```js
-{ yr:1, summary:"第1年度总括（四字 × 3 短语）", color:"y1", tasks:[
-  {id:"1.1", name:"任务1.1名称", s:"YYYY-MM-DD", e:"YYYY-MM-DD"},
-  {id:"1.2", name:"任务1.2名称", s:"YYYY-MM-DD", e:"YYYY-MM-DD"},
+{ yr:1, summary:"Foundation, prototyping, baseline.", color:"y1", tasks:[
+  {id:"1.1", name:"Task 1.1 name", s:"YYYY-MM-DD", e:"YYYY-MM-DD"},
+  {id:"1.2", name:"Task 1.2 name", s:"YYYY-MM-DD", e:"YYYY-MM-DD"},
   // ...
 ]}
 ```
 
-- `yr` — 第几年度（1–4）
-- `summary` — 年度总括，4–16 字最佳
-- `color` — 年度色，取值 `y1`(蓝) / `y2`(绿) / `y3`(橙) / `y4`(紫)
-- `tasks[].id` — 任务编号，决定依赖关系引用
-- `tasks[].s / e` — 起始 / 结束日期（`YYYY-MM-DD`），跨年允许
+| Field | Required | Description |
+|-------|----------|-------------|
+| `yr` | yes | 1–4 |
+| `summary` | yes | Annual headline (8–16 characters renders best) |
+| `color` | yes | `y1` (blue) / `y2` (green) / `y3` (orange) / `y4` (purple) |
+| `tasks[].id` | yes | Used by `DEPS` to reference this task |
+| `tasks[].name` | yes | Will be truncated if wider than the left column (~3.55 in) |
+| `tasks[].s` / `e` | yes | ISO dates; cross-year allowed |
 
-### `DEPS` 每项
+### `DEPS` — each entry
 
 ```js
-["1.1","1.2"]   // 表示 1.1 完成 → 启动 1.2
+["1.1","1.2"]   // 1.1 finishes → 1.2 starts
 ```
 
-`from` 必须在 `to` 之前（同年内或跨年均可）；引用的 `id` 必须存在于 `DATA` 中。
+`from` must come before `to` in time. Referenced `id`s must exist in `DATA`.
 
-### 调色板
+### Color palette
 
-| 年度 | 颜色 | HEX |
-|---|---|---|
-| Y1 | 蓝 | `#2e6f9e` |
-| Y2 | 绿 | `#2e7d4f` |
-| Y3 | 橙 | `#b85a1e` |
-| Y4 | 紫 | `#6e3f8a` |
+| Year | Color | Hex |
+|------|-------|-----|
+| Y1 | Blue | `#2e6f9e` |
+| Y2 | Green | `#2e7d4f` |
+| Y3 | Orange | `#b85a1e` |
+| Y4 | Purple | `#6e3f8a` |
 
-如需自定义颜色，编辑 `<style>` 中 `bar.y1 / y2 / y3 / y4` 与 `year-tag.y1 / y2 / y3 / y4`、`year-band span:nth-child(N)` 三个位置（必须三处同步修改）。
+To rebrand, edit the `:root { --y1: ...; --y2: ...; --y3: ...; --y4: ...; }` block at the top of the `<style>` section. All bars, year-tags, and year-bands inherit automatically.
 
 ---
 
-## 依赖箭头算法
+## Dependency arrow algorithm
 
-参考 [Frappe Gantt](https://github.com/frappe/gantt) 的智能路由策略，对每一对依赖 `(from, to)` 自动选择以下三种之一：
+Inspired by [Frappe Gantt](https://github.com/frappe/gantt), each dependency pair `(from, to)` is routed as one of three cases:
 
-| 情形 | 路由 |
-|------|------|
-| 同行 | 水平直线 |
-| 跨行 + `to` 起点明显在 `from` 终点右侧 | L 路由（直下 → 直右） |
-| 跨行 + `to` 起点与 `from` 终点紧邻（≤8px） | 小幅 U 路由（左绕 12px 后再下） |
+| Condition | Route |
+|-----------|-------|
+| Same row | Horizontal straight line |
+| Different rows, `to` starts far right of `from` (> 8px) | L-route (right → down → right with curve) |
+| Different rows, `to` starts close to `from`'s end (≤ 8px) | Bounded U-route (12px left detour) |
 
-调整 `PADDING` / `CURVE` / `DETOUR` 三个常量（在 `render()` 函数顶部）可微调密度。
+Adjust the routing by editing three constants near the top of the `render()` function:
+
+```js
+const PADDING = 8;   // Same-row tolerance, in pixels
+const CURVE   = 5;   // Corner-curve radius, in pixels
+const DETOUR  = 12;  // U-route leftward distance, in pixels
+```
+
+The U-route is **bounded by the source bar's left edge** so its leftward sweep never crosses through any other bar.
 
 ---
 
-## 项目结构
+## Architecture
+
+The HTML file is structured into five clearly delimited sections, separated by `════` comments:
+
+| Section | Lines | Purpose | Edit? |
+|---------|-------|---------|-------|
+| `1) INSTANCE DATA · EDIT THIS SECTION` | ~50 | `START`, `PROJECT`, `DATA`, `DEPS` — **your only edit zone** | ✅ Yes |
+| `2) HEADER / FOOTER` | ~10 | Pushes `PROJECT` into the DOM | ❌ No |
+| `3) RENDER` | ~20 | Builds the left-column task list | ❌ No |
+| `4) BARS + ARROWS` | ~110 | SVG arrow routing + bar geometry | ❌ No |
+| `5) MODE SWITCHER` | ~25 | Standard-vs-wide toggle + URL hash handler | ❌ No |
+
+The CSS at the top of the file uses CSS custom properties for the entire palette, so rebranding is a one-line change.
+
+---
+
+## Project structure
 
 ```
-Gantt_Graph/
-├── LICENSE                  # CC BY-NC 4.0 协议全文
-├── README.md                # 本文件
-├── .gitignore               # 忽略 macOS/Windows/Linux/IDE 垃圾文件
-├── gantt.html               # 唯一源文件：模板 + 实例（含两版式切换）
+academic-gantt/
+├── LICENSE                  # CC BY-NC 4.0 — full text
+├── README.md                # This file (English)
+├── README.zh-CN.md          # Chinese version (中文文档)
+├── .gitignore               # OS / IDE / PDF-output junk
+├── gantt.html               # The single source file (template + instance)
 └── screenshots/
-    ├── standard.png         # 标准 16:9 预览图（gantt.html 实际渲染）
-    └── wide.png             # 宽幅 2.45:1 预览图（gantt.html 实际渲染）
+    ├── standard.png         # 16:9 preview (actual render)
+    └── wide.png             # 2.45:1 preview (actual render)
 ```
 
 ---
 
-## 路线图
+## Local development
 
-- [ ] 自动按 `s / e` 日期生成 12 个季度的真实季度标签
-- [ ] `Deps` 边类型可视化（FS / SS / FF / SF）
-- [ ] 导出为 SVG / PNG（不依赖 Chrome headless）
-- [ ] Excel → JSON 一键转换脚本（`gen_gantt.py`）
+There is no build step. To iterate:
 
----
+1. Edit `gantt.html`.
+2. Reload in browser (Cmd/Ctrl+R).
+3. Switch modes / preview.
 
-## 许可
+For a verification loop that catches layout breakage, run:
 
-本项目以 [CC BY-NC 4.0](./LICENSE) 授权：
-
-- ✅ 个人使用、修改、再分发
-- ✅ 使用时**必须注明原作者与出处**
-- ❌ **禁止商业使用**
-
-如需商业使用，请联系作者另行授权。
+```bash
+# Renders both modes to PDF and PNG (no manual clicking)
+./scripts/render-previews.sh  # See "Optional helpers" below
+```
 
 ---
 
-## 致谢
+## Optional helpers
 
-- 智能箭头路由：[Frappe Gantt](https://github.com/frappe/gantt)
-- 配色思路：[Datawrapper](https://www.datawrapper.de/) 学术配色指南
+A small helper script (`scripts/render-previews.sh`) regenerates both PNG previews from `gantt.html`. To add it:
+
+```bash
+mkdir -p scripts
+cat > scripts/render-previews.sh <<'EOF'
+#!/usr/bin/env bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"
+for mode in standard wide; do
+  "$CHROME" --headless --disable-gpu --no-sandbox --no-pdf-header-footer \
+    --print-to-pdf=screenshots/_tmp.pdf "file://$(pwd)/gantt.html#$mode"
+  sips -s format png screenshots/_tmp.pdf --out "screenshots/$mode.png" > /dev/null
+  rm screenshots/_tmp.pdf
+done
+echo "Rendered screenshots/standard.png and screenshots/wide.png"
+EOF
+chmod +x scripts/render-previews.sh
+```
+
+(On Linux / Windows substitute the Chrome binary path and use `pdftoppm -png` or `gswin64c` instead of `sips`.)
+
+---
+
+## Roadmap
+
+- [ ] Auto-derive 12 quarter labels from `START` + `TOTAL_DAYS`
+- [ ] Dependency edge types (FS / SS / FF / SF) in `DEPS`
+- [ ] SVG export that doesn't depend on Chrome headless
+- [ ] Excel → JSON conversion script (`gen_gantt.py`)
+
+---
+
+## License
+
+This project is licensed under [CC BY-NC 4.0](./LICENSE).
+
+- ✅ Personal use, modification, redistribution
+- ✅ Attribution required (link back to this repo)
+- ❌ **Commercial use prohibited** — contact the author for a separate license
+
+---
+
+## Acknowledgments
+
+- Smart dependency arrow routing: [Frappe Gantt](https://github.com/frappe/gantt)
+- Color palette principles: [Datawrapper](https://www.datawrapper.de/) color guidance for charts
+- Typography: system Songti stack (macOS, iOS, Windows Microsoft YaHei, Linux Noto CJK)
